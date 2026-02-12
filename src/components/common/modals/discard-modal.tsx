@@ -1,14 +1,14 @@
-import { DiscardModalProps } from '@/common/types/interfaces/common';
-import { FC } from 'react';
-import DiscardDiv from '../common/discard-div';
-import DynamicModal from './dynamic-modal';
+import { FC } from "react";
+import DynamicModal, { DynamicModalProps } from "./dynamic-modal";
+import DiscardDiv from "../discard-div";
 
-const DiscardModal: FC<DiscardModalProps> = ({ ...props }) => {
+const DiscardModal: FC<DynamicModalProps> = ({ ...props }) => {
   return (
     <DynamicModal
       openModal={props.openModal}
       setOpenModal={props.setOpenModal}
       className={`${props.className} min-w-2/6`}
+      showCancelIcon={props.showCancelIcon}
     >
       <DiscardDiv
         title={props.title}
@@ -22,6 +22,8 @@ const DiscardModal: FC<DiscardModalProps> = ({ ...props }) => {
         }}
         icon={props.icon}
         cancelBtnText={props.cancelBtnText}
+        dynamicText={props.dynamicText}
+        btnClassName={props.btnClassName}
       />
     </DynamicModal>
   );

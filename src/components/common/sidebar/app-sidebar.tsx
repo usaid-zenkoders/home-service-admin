@@ -24,10 +24,13 @@ import {
 import { SIDEBAR_LINKS } from "@/src/types/constants/sidebar";
 import { ROUTES } from "@/src/types/constants/routes";
 import { deleteCookie } from "cookies-next";
+import { useState } from "react";
+import ChangeServerUrlModal from "../modals/change-server-url-modal";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const { toggleSidebar, setOpenMobile } = useSidebar();
+  const [open, setOpen] = useState(false);
 
   const handleLogout = () => {
     deleteCookie("accessToken");
@@ -46,7 +49,7 @@ export function AppSidebar() {
         </div>
         <SidebarGroup>
           <SidebarGroupLabel className="flex flex-col justify-center lg:h-22.5 h-12.5 ">
-            <div className="flex justify-start w-full">
+            <div className="flex justify-start items-center w-full">
               <Link href={ROUTES.DASHBOARD.PROPERTIES} prefetch={false}>
                 <div className="flex gap-2 items-center">
                   <Image
@@ -56,15 +59,23 @@ export function AppSidebar() {
                     width={34}
                     height={20}
                   />
-                  <h1 className="font-medium text-lg mt-1 text-black">
-                    Home Service
-                  </h1>
+                  <div className="flex justify-between  items-center gap-4 ">
+                    <h1 className="font-medium text-lg mt-1 text-black">
+                      Home Service
+                    </h1>
+                    {/* <h1
+                      className="text-sm bg-gray-100 p-1 text-primary mt-1 rounded-sm"
+                      onClick={() => setOpen(true)}
+                    >
+                      Switch Server
+                    </h1> */}
+                  </div>
                 </div>
               </Link>
             </div>
           </SidebarGroupLabel>
           <hr className="w-full mb-2" />
-          <SidebarGroupContent className="px-2 mt-4 overflow-y-auto sm:min-h-[80dvh] min-h-[75dvh]">
+          <SidebarGroupContent className="px-2 overflow-y-auto sm:min-h-[80dvh] min-h-[75dvh]">
             <SidebarMenu>
               <SidebarLinks
                 items={SIDEBAR_LINKS}
@@ -76,14 +87,16 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarGroup>
-        <SidebarGroupContent className="px-2 bg-white">
+        <SidebarGroupContent className="px-2 bg-[#fafafa00] ">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                className={cn("text-[16px] font-normal cursor-pointer ")}
+                className={cn(
+                  "text-[16px] font-normal cursor-pointer hover:bg-[#fafafa00]   ",
+                )}
               >
                 <div
-                  className="flex items-center gap-3 mb-6"
+                  className="flex items-center gap-3 mb-6 "
                   onClick={handleLogout}
                 >
                   <Image src={logout} alt={"Logout"} width={22} height={22} />
@@ -94,6 +107,7 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroupContent>
       </SidebarGroup>
+      <ChangeServerUrlModal openModal={open} setOpenModal={setOpen} />
     </Sidebar>
   );
 }

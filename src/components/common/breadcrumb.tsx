@@ -3,9 +3,9 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+} from "@/src/components/ui/breadcrumb";
+import { Skeleton } from "../ui/skeleton";
 
 export interface IBreadCrumbItem {
   href: string;
@@ -13,8 +13,10 @@ export interface IBreadCrumbItem {
 }
 interface BreadCrumbProps {
   items: IBreadCrumbItem[];
+  isLoading?: boolean;
 }
-export function BreadCrumb({ items }: BreadCrumbProps) {
+export function BreadCrumb({ items, isLoading }: BreadCrumbProps) {
+  if (isLoading) return <Skeleton className="w-40 h-4 rounded-sm" />;
   return (
     <Breadcrumb>
       <BreadcrumbList>

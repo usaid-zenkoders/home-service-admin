@@ -6,8 +6,9 @@ const token = getCookie("accessToken");
 const accessToken = token ? `Bearer ${token}` : "";
 
 // Define API base URL
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+export const API_BASE_URL = getCookie("API_URL")
+  ? (getCookie("API_URL") as string)
+  : process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 // Define default headers
 const headers = {
   "Content-Type": "application/json",

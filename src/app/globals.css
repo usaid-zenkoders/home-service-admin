@@ -44,7 +44,7 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 body{
-    color: rgba(37, 41, 42, 1);
+    color: #25292A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -145,7 +145,7 @@ body{
   --secondary: oklch(0.97 0 0);
   --secondary-light: rgba(82, 114, 203, 0.08);
   --primary-20: oklch(96.62% 0.0109 211.04);
-  --primary-80: oklch(79.4% 0.0619 211.9);
+  --primary-80: rgba(82, 114, 203, 0.08);
   --primary-foreground: oklch(0.985 0 0);
   --dark: oklch(0.37 0.0306 259.73);
   --grey-10: oklch(0.94 0.0045 214.33);
@@ -159,7 +159,7 @@ body{
   --muted-foreground: oklch(0.556 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  --destructive:rgba(241, 77, 77, 1);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -187,7 +187,7 @@ body{
   --custom-scrollbar: #e4e4e4;
   --custom-scrollbar-2: oklch(1 0 0);
   --secondary-foreground: oklch(0.205 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: white;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   
@@ -208,7 +208,7 @@ body{
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  --destructive: rgba(241, 77, 77, 1);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
@@ -276,16 +276,16 @@ body{
 
 ::-webkit-scrollbar-thumb {
   border-radius: 10px;
-  background-color: #166dfb;
+  background-color: #DEDEDE;
   border: 1px solid #ffffff;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #166dfb;
+  background-color: #DEDEDE;
 }
 
 ::-webkit-scrollbar-thumb:active {
-  background-color: #166dfb;
+  background-color: #DEDEDE;
 }
 
 /* ========================|| Invisible Scrollbar Variant ||======================== */

@@ -24,20 +24,13 @@ export function handleMutationError(error: Error | AxiosError) {
 
       // ---------------------------------------------------------------
 
-      if (
-        error?.response?.data?.message &&
-        Array.isArray(error.response.data.message)
-      ) {
-        const messages = error.response.data.message.flatMap(
-          (each: { constraints: DynamicObject }) => {
-            if (each?.constraints) {
-              return Object.values(each.constraints);
-            }
-            return [];
-          },
-        );
+      if (Array.isArray(error?.response?.data?.message)) {
+        const messages = error.response.data.message;
 
-        messages.forEach((msg: string) => toast.error(msg));
+        messages.forEach((msg: string) => {
+          toast.error(msg);
+        });
+
         return;
       }
 

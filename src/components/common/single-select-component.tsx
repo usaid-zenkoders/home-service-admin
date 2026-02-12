@@ -167,7 +167,7 @@ const SingleSelect = ({
       {open && (
         <div
           className={cn(
-            "absolute z-50 mt-1 w-full bg-white border rounded-md shadow-lg overflow-hidden flex flex-col",
+            "absolute z-50 mt-1 w-full bg-white border rounded-md shadow-lg  sm:overflow-hidden flex flex-col",
             contentClassName,
           )}
         >
@@ -186,7 +186,7 @@ const SingleSelect = ({
             </div>
           )}
 
-          <div className="overflow-y-auto max-h-60">
+          <div className="sm:overflow-y-auto sm:max-h-60">
             {filteredItems?.length ? (
               filteredItems?.map((item, index) => (
                 <div

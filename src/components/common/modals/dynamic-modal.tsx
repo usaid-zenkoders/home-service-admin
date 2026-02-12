@@ -1,6 +1,7 @@
 "use client";
 // react imports
 import { Dispatch, FC, SetStateAction } from "react";
+import closeIcon from "@/public/assets/icons/close.svg";
 
 import {
   DialogHeader,
@@ -11,12 +12,13 @@ import {
 } from "../../ui/dialog";
 
 export interface DynamicModalProps {
-  title: string;
+  title?: string;
   disabled?: boolean;
   subText?: string;
   className?: string;
   children?: React.ReactNode;
-  onClick?: () => void;
+  onCancelClick?: () => void | Promise<void>;
+  onClick?: () => void | Promise<void>;
   openModal: boolean;
   setOpenModal: Dispatch<SetStateAction<boolean>>;
   isRequired?: boolean;
@@ -29,6 +31,12 @@ export interface DynamicModalProps {
   currentStep?: number;
   setCurrentStep?: Dispatch<SetStateAction<number>>;
   showBackButton?: boolean;
+  cancelBtnText?: string;
+  confirmBtnText?: string;
+  isPending?: boolean;
+  icon?: StaticImageData;
+  dynamicText?: string;
+  btnClassName?: string;
 }
 
 /**
@@ -50,12 +58,14 @@ const DynamicModal: FC<DynamicModalProps> = ({
   currentStep,
   setCurrentStep,
   showBackButton,
-  // showCancelIcon,
+  showCancelIcon,
+  onCancelClick,
 }) => {
   return (
     <Dialog open={openModal} onOpenChange={setOpenModal}>
       <DialogContent
-        className={`w-max flex flex-col bg-white max-h-[95dvh] overflow-y-auto ${className}`}
+        className={`w-max flex flex-col bg-white max-h-[95dvh] overflow-y-auto min-w-10/12 md:min-w-2/3 xl:min-w-1/3 
+ ${className}`}
         onInteractOutside={(e) => {
           if (preventAutoClosing) e.preventDefault();
         }}
@@ -79,10 +89,12 @@ const DynamicModal: FC<DynamicModalProps> = ({
             )}
             <div className="flex justify-between">
               <div className="flex justify-between items-center  w-full">
-                <p className="sm:text-2xl wrap-break-words  pr-4 font-medium">
-                  {title}
-                  {isRequired && <span className="text-red-500">*</span>}
-                </p>
+                {title && (
+                  <p className="sm:text-2xl wrap-break-words  pr-4 font-medium">
+                    {title}
+                    {isRequired && <span className="text-red-500">*</span>}
+                  </p>
+                )}
 
                 {stepsLength && (
                   <StepHelper
@@ -92,18 +104,19 @@ const DynamicModal: FC<DynamicModalProps> = ({
                   />
                 )}
               </div>
-              {/* {showCancelIcon && (
+              {showCancelIcon && (
                 <Image
-                  src={cancelIcon}
+                  src={closeIcon}
                   width={20}
                   height={20}
                   className="cursor-pointer"
                   onClick={() => {
+                    onCancelClick?.();
                     setOpenModal(false);
                   }}
                   alt="Cancel"
                 />
-              )} */}
+              )}
             </div>
 
             {subText && (
@@ -123,6 +136,7 @@ export default DynamicModal;
 
 import { cn } from "@/src/lib/utils";
 import { ArrowLeft } from "lucide-react";
+import Image, { StaticImageData } from "next/image";
 
 interface StepHelperProps {
   totalSteps: number;
@@ -137,7 +151,6 @@ const StepHelper: FC<StepHelperProps> = ({
   onStepChange,
   className,
 }) => {
-  console.log("current", currentStep);
   return (
     <div className={cn("flex gap-1 sm:gap-2", className)}>
       {Array.from({ length: totalSteps }).map((_, index) => {

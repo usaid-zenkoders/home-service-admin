@@ -1,10 +1,12 @@
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+"use client";
 import { cn } from "@/src/lib/utils";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useEffect } from "react";
+import { Dialog, DialogContent, DialogTitle } from "../../ui/dialog";
+import Image, { StaticImageData } from "next/image";
 
 interface ImageItem {
-  url: string;
+  url: string | StaticImageData;
   alt: string;
 }
 
@@ -22,22 +24,10 @@ const ImageModal = ({
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
 
   useEffect(() => {
-    if (open) {
-      // Find the correct image index in filtered array
-      let imageIndex = 0;
-      let count = 0;
-      for (let i = 0; i <= initialIndex && i < images.length; i++) {
-        if (images[i]) {
-          if (i === initialIndex) {
-            imageIndex = count;
-            break;
-          }
-          count++;
-        }
-      }
-      setCurrentIndex(imageIndex);
-    }
-  }, [open, initialIndex, images]);
+    if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCurrentIndex(initialIndex);
+  }, [open, initialIndex]);
 
   const handlePrevious = () => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1));
@@ -67,7 +57,7 @@ const ImageModal = ({
       <DialogContent
         className={cn(
           "bg-black/70",
-          "w-[100dvw] h-[100dvh] sm:max-w-none max-w-none max-h-none",
+          "w-dvw h-dvh sm:max-w-none max-w-none max-h-none",
           "flex flex-col items-center justify-between",
           "border-none rounded-none",
           "py-3",
@@ -100,7 +90,7 @@ const ImageModal = ({
           </button>
         </div>
         {/* Middle section */}
-        <div className="flex w-full justify-between h-[calc(100%_-_160px)] gap-2">
+        <div className="flex w-full justify-between h-[calc(100%-160px)] gap-2">
           <div className="flex items-center">
             <button
               onClick={(e) => {
@@ -112,9 +102,9 @@ const ImageModal = ({
               <ChevronLeft className="w-5 h-5 md:w-8 md:h-8" />
             </button>
           </div>
-          <div className="flex items-center max-w-[calc(100%_-_32px)] max-h-[calc(100%)]">
+          <div className="flex items-center max-w-[calc(100%-32px)] max-h-[calc(100%)]">
             {/* eslint-disable-next-line */}
-            <img
+            <Image
               src={images[currentIndex]?.url}
               alt={images[currentIndex]?.alt}
               className="h-full w-auto object-contain"
@@ -144,14 +134,13 @@ const ImageModal = ({
                     setCurrentIndex(index);
                   }}
                   className={cn(
-                    "w-12 h-12 rounded overflow-hidden flex-shrink-0 border-2",
+                    "w-12 h-12 rounded overflow-hidden shrink-0 border-2",
                     index === currentIndex
                       ? "border-white"
                       : "border-transparent",
                   )}
                 >
-                  {/* eslint-disable-next-line */}
-                  <img
+                  <Image
                     src={item.url}
                     alt={item.alt}
                     className="w-full h-full object-cover"

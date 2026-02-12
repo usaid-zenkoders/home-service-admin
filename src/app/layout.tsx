@@ -5,26 +5,28 @@ import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import { Toaster } from "react-hot-toast";
 import QueryProvider from "../providers/query.provider";
+
 // import OfflineOverlay from "@/common/components/common/offline-overlay";
+
 const sfProDisplay = localFont({
   src: [
     {
-      path: "../../public/fonts/sf-pro-display/sf-pro-display-regular.woff2",
+      path: "../../public/fonts/sf-pro-display/SF-Pro-Display-Regular.otf",
       weight: "400",
       style: "normal",
     },
     {
-      path: "../../public/fonts/sf-pro-display/sf-pro-display-medium.woff2",
+      path: "../../public/fonts/sf-pro-display/SF-Pro-Display-Medium.otf",
       weight: "500",
       style: "normal",
     },
     {
-      path: "../../public/fonts/sf-pro-display/sf-pro-display-semibold.woff2",
+      path: "../../public/fonts/sf-pro-display/SF-Pro-Display-Semibold.otf",
       weight: "600",
       style: "normal",
     },
     {
-      path: "../../public/fonts/sf-pro-display/sf-pro-display-bold.woff2",
+      path: "../../public/fonts/sf-pro-display/SF-Pro-Display-Bold.otf",
       weight: "700",
       style: "normal",
     },

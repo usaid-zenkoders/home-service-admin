@@ -6,6 +6,7 @@ interface ITextWithIconProps {
   defaultText: string;
   className?: string;
   profile?: StaticImageData | string;
+  isLocation?: boolean;
 }
 
 export const TextWithIcon = ({
@@ -14,10 +15,21 @@ export const TextWithIcon = ({
   defaultText,
   className,
   profile,
+  isLocation,
 }: ITextWithIconProps) => {
   return (
     <div className="flex gap-1 items-center  min-w-fit">
-      {icon && <Image src={icon} alt={text ?? defaultText} />}
+      {isLocation ? (
+        <a
+          className="cursor-pointer"
+          href={`https://www.google.com/maps/search/?api=1&query=${text}`}
+          target="_blank"
+        >
+          {icon && <Image src={icon} alt={text ?? defaultText} />}
+        </a>
+      ) : (
+        icon && <Image src={icon} alt={text ?? defaultText} />
+      )}
       {profile && (
         <Image
           src={profile}

@@ -1,75 +1,142 @@
 "use client";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import DynamicModal from "../../common/modals/dynamic-modal";
-import Input from "../../common/form-components/input.component";
-import { City, Country } from "country-state-city";
 
-import {
-  Control,
-  Controller,
-  useForm,
-  UseFormRegister,
-  UseFormRegisterReturn,
-  UseFormSetValue,
-  UseFormWatch,
-  useWatch,
-} from "react-hook-form";
+import { useForm, SubmitHandler } from "react-hook-form";
 import { Button } from "../../ui/button";
 import { BasicModalProps } from "@/src/types/interfaces/common";
-import { BasicDropdown } from "../../common/dropdown";
-import { PROPERTY_TYPE_OPTIONS } from "@/src/types/constants/property";
-import Image from "next/image";
-import crossIcon from "@/public/assets/icons/cross.svg";
-import SingleSelect, {
-  ISelectItems,
-} from "../../common/single-select-component";
-import { LabelComponent } from "../../common/form-components/label-component";
 
-type FormValues = {
-  name: string;
-  type: string;
-  matterportLink: string;
-  squareFootage: string;
-  floors: string[];
-  country: string;
-  city: string;
-  address: string;
-  zipCode: string;
-};
+import { PropertyInformation } from "./property-forms/property-info";
+import { PropertyFloors } from "./property-forms/property-floor";
+import { PropertyLocation } from "./property-forms/property-location";
+import { ADD_PROPERTY_FORM_DEFAULT_VALUES } from "@/src/types/constants/property";
+import { AddProperyFormType } from "@/src/types/interfaces/property";
+import { useAddProperty } from "@/src/app/services/axios/property/mutations/add-property";
+import { useGetPropertyDetails } from "@/src/app/services/axios/property/queries/get-property-details";
+import { useParams } from "next/navigation";
+import { useEditProperty } from "@/src/app/services/axios/property/mutations/edit-property";
 
-const AddProperyModal = ({ openModal, setOpenModal }: BasicModalProps) => {
+interface AddProperyModalProps extends BasicModalProps {
+  isEdit: boolean;
+}
+const AddProperyModal = ({
+  openModal,
+  setOpenModal,
+  isEdit,
+}: AddProperyModalProps) => {
+  const params = useParams();
+  // States
+  const [touchedSubmit, setTouchedSubmit] = useState(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
 
-  const { register, setValue, watch, control, reset } = useForm<FormValues>({
-    defaultValues: {
-      name: "",
-      type: "",
-      matterportLink: "",
-      squareFootage: "",
-      floors: [],
-      address: "",
-      city: "",
-      country: "",
-      zipCode: "",
-    },
+  const { data } = useGetPropertyDetails(params.id as string, !!params.id);
+  console.log(data);
+  // Hook Setup
+  const {
+    register,
+    setValue,
+    watch,
+    control,
+    reset,
+    handleSubmit,
+    trigger,
+    formState: { errors },
+    setError,
+    clearErrors,
+  } = useForm<AddProperyFormType>({
+    defaultValues: isEdit
+      ? { ...data, floors: data?.floors?.map((f) => f.name) }
+      : ADD_PROPERTY_FORM_DEFAULT_VALUES,
+    mode: "onBlur",
   });
 
-  const handleStepChange = useCallback(() => {
-    if (currentStep < 3) {
-      setCurrentStep(currentStep + 1);
-    }
-  }, [currentStep]);
-
+  // Close Modal
   const handleCloseModal = () => {
     reset();
     setCurrentStep(1);
+    setTouchedSubmit(false);
     setOpenModal(false);
   };
+
+  const propertyId = params.id as string;
+  // Mutation
+  const { mutateAsync, isPending } = useAddProperty();
+  const { mutateAsync: editProperty, isPending: isEditPropertyPending } =
+    useEditProperty(propertyId);
+
+  // Main submit handler
+  const onSubmit: SubmitHandler<AddProperyFormType> = async (data) => {
+    const payload = {
+      ...data,
+      floorInput: undefined,
+    };
+    try {
+      if (propertyId) {
+        await editProperty(payload);
+        handleCloseModal();
+      } else {
+        await mutateAsync(payload);
+        handleCloseModal();
+      }
+    } catch (error) {
+      console.log("Create Property Error", error);
+    }
+  };
+
+  useEffect(() => {
+    if (isEdit && data) {
+      reset({
+        ...data,
+        floors: data?.floors?.map((f) => f.name) || [],
+        floorInput: "",
+      });
+    }
+  }, [data, isEdit, reset]);
+  // Step Change Functionality
+  const handleStepChange = useCallback(async () => {
+    let isStepValid = false;
+
+    if (currentStep === 2) {
+      const floors = watch("floors");
+
+      // Validate floors array: must have at least 1 floor
+      if (floors.length < 1) {
+        setTouchedSubmit(true); // mark that user tried to submit
+        setError("floorInput", {
+          type: "manual",
+          message: "At least one floor must be added",
+        });
+        return; // prevent going to next step
+      } else {
+        clearErrors("floorInput");
+      }
+
+      isStepValid = await trigger(["floors"]);
+    } else if (currentStep === 1) {
+      isStepValid = await trigger([
+        "name",
+        "type",
+        "otherType",
+        "matterportLink",
+        "squareFootage",
+      ]);
+    } else if (currentStep === 3) {
+      isStepValid = await trigger(["address", "country", "city", "zipcode"]);
+    }
+
+    if (!isStepValid) return;
+
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleSubmit(onSubmit)();
+    }
+  }, [currentStep, trigger, handleSubmit, watch, setError, clearErrors]);
 
   return (
     <DynamicModal
       openModal={openModal}
-      setOpenModal={() => setOpenModal(false)}
+      setOpenModal={() => handleCloseModal()}
       title="Add Property"
       className="min-w-1/3 sm:min-w-2/3 lg:min-w-1/3"
       showBackButton={true}
@@ -83,10 +150,18 @@ const AddProperyModal = ({ openModal, setOpenModal }: BasicModalProps) => {
           register={register}
           setValue={setValue}
           watch={watch}
+          errors={errors}
+          control={control}
         />
       )}
       {currentStep === 2 && (
-        <PropertyFloors register={register} watch={watch} setValue={setValue} />
+        <PropertyFloors
+          register={register}
+          watch={watch}
+          setValue={setValue}
+          errors={errors}
+          hasTouched={touchedSubmit}
+        />
       )}
       {currentStep === 3 && (
         <PropertyLocation
@@ -94,17 +169,28 @@ const AddProperyModal = ({ openModal, setOpenModal }: BasicModalProps) => {
           watch={watch}
           setValue={setValue}
           control={control}
+          errors={errors}
         />
       )}
-      <div className="flex gap-2 justify-between ">
+
+      <div className="flex gap-2 justify-between mt-4">
         <Button
           className="flex-1 bg-gray-100 text-black hover:bg-gray-100 font-medium"
           onClick={handleCloseModal}
         >
           Cancel
         </Button>
-        <Button className="flex-1" onClick={handleStepChange}>
-          {currentStep === 3 ? "Add Property" : "Continue"}
+
+        <Button
+          className="flex-1"
+          onClick={handleStepChange}
+          isLoading={isPending || isEditPropertyPending}
+        >
+          {currentStep === 3
+            ? isEdit
+              ? "Save Changes"
+              : "Add Property"
+            : "Continue"}
         </Button>
       </div>
     </DynamicModal>
@@ -112,305 +198,3 @@ const AddProperyModal = ({ openModal, setOpenModal }: BasicModalProps) => {
 };
 
 export default AddProperyModal;
-
-const PropertyInformation = ({
-  register,
-  setValue,
-  watch,
-}: {
-  register: UseFormRegister<FormValues>;
-  setValue: UseFormSetValue<FormValues>;
-  watch: UseFormWatch<FormValues>;
-}) => {
-  return (
-    <>
-      <h1 className="text-xl text-light-gray">Property Information</h1>
-      <Input
-        label="Property Name"
-        registration={register("matterportLink", {
-          required: "Property Name is required",
-        })}
-        // error={errors.email?.message}
-        placeholder="eg., My House"
-        isRequired={true}
-      />
-
-      <BasicDropdown
-        label="Property Type"
-        required={true}
-        options={PROPERTY_TYPE_OPTIONS}
-        placeholder="Select Type"
-        isLoading={false}
-        setValue={setValue}
-        fieldName={"type"}
-        value={watch("type")}
-      />
-
-      {watch("type") == "other" && (
-        <Input
-          label="Other"
-          registration={register("name", {
-            required: "Property Type is required",
-          })}
-          // error={errors.email?.message}
-          placeholder="eg., Enter Property Type"
-          isRequired={true}
-        />
-      )}
-      <Input
-        label="Matterport Link"
-        registration={register("matterportLink", {
-          required: "Property Name is required",
-        })}
-        // error={errors.email?.message}
-        placeholder="Enter Link"
-        isRequired={true}
-        isLink={true}
-      />
-      <Input
-        label="Square Footage"
-        registration={register("squareFootage", {
-          required: "Property Name is required",
-        })}
-        // error={errors.email?.message}
-        placeholder="eg., 1200"
-        isRequired={true}
-        className="space-y-2"
-      />
-    </>
-  );
-};
-const PropertyFloors = ({
-  register,
-  watch,
-  setValue,
-}: {
-  register: UseFormRegister<FormValues>;
-  watch: UseFormWatch<FormValues>;
-  setValue: UseFormSetValue<FormValues>;
-}) => {
-  const floors = watch("floors");
-
-  console.log("floors", watch("floors"));
-  console.log("name", watch("name"));
-
-  const handleAddFloor = () => {
-    setValue("floors", [...floors, watch("name")]);
-    setValue("name", "");
-  };
-  return (
-    <>
-      <h1 className="text-xl text-light-gray">Define Property Floors</h1>
-      <div className="flex justify-between items-center gap-3">
-        <Input
-          label="Floor Name"
-          registration={register("name", {
-            required: "Property Name is required",
-          })}
-          // error={errors.email?.message}
-          placeholder="Enter Floor Name"
-          isRequired={true}
-        />
-        <Button className="mt-10 py-5! " onClick={handleAddFloor}>
-          Add
-        </Button>
-      </div>
-      {floors.length > 0 && (
-        <div className="flex gap-3 flex-wrap">
-          {floors.map((floor) => (
-            <Chips
-              onDelete={() =>
-                setValue(
-                  "floors",
-                  floors.filter((f) => f != floor),
-                )
-              }
-              title={floor}
-              key={floor}
-            />
-          ))}
-        </div>
-      )}
-
-      <div className="flex justify-between gap-2 space-y-2">
-        <Input
-          label="Bedroom"
-          registration={register("matterportLink", {
-            required: "Property Name is required",
-          })}
-          // error={errors.email?.message}
-          placeholder="Enter Link"
-          isRequired={true}
-        />
-        <Input
-          label="Bathroom"
-          registration={register("squareFootage", {
-            required: "Property Name is required",
-          })}
-          // error={errors.email?.message}
-          placeholder="eg., 1200"
-          isRequired={true}
-        />
-      </div>
-    </>
-  );
-};
-const PropertyLocation = ({
-  register,
-  setValue,
-  control,
-}: {
-  register: UseFormRegister<FormValues>;
-  watch: UseFormWatch<FormValues>;
-  setValue: UseFormSetValue<FormValues>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  control: Control<FormValues, any, FormValues>;
-}) => {
-  const [countrySearch, setCountrySearch] = useState<string>("");
-  const [citySearch, setCitySearch] = useState<string>("");
-
-  const countryValue = useWatch({ control, name: "country" });
-
-  const countries = useMemo(() => [...Country.getAllCountries()], []);
-
-  const cities = useMemo(
-    () => City.getCitiesOfCountry(countryValue),
-    [countryValue],
-  );
-
-  const countryItems = useMemo(
-    () => [
-      ...new Set(
-        countries
-          .map((country) => ({
-            label: country.name,
-            value: country.isoCode,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label)),
-      ),
-    ],
-    [countries],
-  ) as ISelectItems[];
-
-  const cityItems = useMemo(
-    () => [
-      ...new Set(
-        cities
-          ?.map((city) => ({
-            label: city.name,
-            value: city.name,
-          }))
-          .sort((a, b) => a.label.localeCompare(b.label)),
-      ),
-    ],
-    [cities],
-  ) as ISelectItems[];
-  const handleCountryChange = (
-    value: string,
-    onChange: (val: string) => void,
-  ) => {
-    onChange(value);
-    setValue("city", "");
-    setCountrySearch("");
-    setCitySearch("");
-  };
-
-  return (
-    <>
-      <h1 className="text-xl text-light-gray">Address & Location</h1>
-      <Input
-        label="Address"
-        registration={register("name", {
-          required: "Property Name is required",
-        })}
-        // error={errors.email?.message}
-        placeholder="Enter Floor Name"
-        isRequired={true}
-      />
-
-      <Controller
-        name="country"
-        control={control}
-        rules={{ required: "Country is required" }}
-        render={({ field }) => (
-          <div className="w-full flex flex-col gap-1.5">
-            <LabelComponent isRequired={true} label="Country" />
-            <SingleSelect
-              id="country"
-              placeholder="Select"
-              value={field.value}
-              className="select-no-scrollbar w-full"
-              onChange={(value) => handleCountryChange(value, field.onChange)}
-              triggerClassName="min-h-11 min-w-36 border"
-              items={countryItems}
-              searchValue={countrySearch}
-              onSearchChange={setCountrySearch}
-              searchPlaceholder="Search countries..."
-              contentClassName="placeholder:opacity-50"
-            />
-            {/* {errors.country && (
-              <span className="text-xs text-red-500">
-                {errors.country.message}
-              </span>
-            )} */}
-          </div>
-        )}
-      />
-
-      <Controller
-        name="city"
-        control={control}
-        rules={cityItems.length > 0 ? { required: "City is required" } : {}}
-        render={({ field }) => (
-          <div className="w-full flex flex-col gap-1.5">
-            <LabelComponent isRequired={true} label="City" />
-
-            <SingleSelect
-              id="city"
-              placeholder="Search"
-              className="select-no-scrollbar w-full"
-              value={field.value}
-              onChange={field.onChange}
-              triggerClassName="min-h-11 min-w-36 border"
-              items={cityItems}
-              disabled={!cities || cities.length === 0}
-              searchValue={citySearch}
-              onSearchChange={setCitySearch}
-              searchPlaceholder="Search cities..."
-              contentClassName="placeholder:opacity-50"
-            />
-            {/* {errors.city && (
-              <span className="text-xs text-red-500">
-                {errors.city.message}
-              </span>
-            )} */}
-          </div>
-        )}
-      />
-      <Input
-        label="Zip Code"
-        registration={register("squareFootage", {
-          required: "Property Name is required",
-        })}
-        // error={errors.email?.message}
-        placeholder="eg., 1200"
-        isRequired={true}
-      />
-    </>
-  );
-};
-
-const Chips = ({
-  onDelete,
-  title,
-}: {
-  title: string;
-  onDelete: () => void;
-}) => {
-  return (
-    <Button className="max-w-fit bg-secondary-light text-primary py-2! hover:bg-secondary-light/80 ">
-      {title}
-      <Image src={crossIcon} alt="cross" onClick={onDelete} />
-    </Button>
-  );
-};

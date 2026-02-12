@@ -8,23 +8,13 @@ import Image from "next/image";
 import { Button, LinkButton } from "../../ui/button";
 import { ROUTES } from "@/src/types/constants/routes";
 import { TextWithIcon } from "./icon-text";
+import { IProperty } from "@/src/types/interfaces/property";
 
-interface IProperty {
-  id?: string;
-  name?: string;
-  type?: string;
-  location?: string;
-  area?: string;
-  matterportLink?: string;
+interface PropertyCardProps {
+  property: IProperty;
 }
-
-const PropertyCard = ({
-  area,
-  location,
-  matterportLink,
-  name,
-  type,
-}: IProperty) => {
+const PropertyCard = ({ property }: PropertyCardProps) => {
+  const { address, squareFootage, name, type, matterportLink } = property;
   return (
     <div className="rounded-2xl flex flex-col gap-4 border border-gray-200 p-4">
       <div className="flex gap-2 items-center">
@@ -36,30 +26,48 @@ const PropertyCard = ({
           <TextWithIcon
             className="text-light-gray"
             icon={locationPin}
-            text={location}
+            text={address}
             defaultText={"123 Alpine Drive, Vail, CO 81657"}
+            isLocation={true}
           />
         </div>
       </div>
       <div className="flex gap-1 justify-between px-0 sm:px-4 overflow-hidden">
-        <TextWithIcon icon={areaIcon} text={area} defaultText={"4,184 SQ FT"} />
+        <TextWithIcon
+          icon={areaIcon}
+          text={`${squareFootage?.toString()} SQ FT`}
+          defaultText={"4,184 SQ FT"}
+        />
         <TextWithIcon icon={houseIcon} text={type} defaultText={"Bungalow"} />
         <TextWithIcon
           profile={dummyAvatar}
-          text={location}
+          text={address}
           defaultText={"Usaid Asif"}
         />
       </div>
       <div className="flex gap-4 sm:gap-6 mt-2 justify-between">
-        <a href={matterportLink} target="_blank" className="flex flex-1">
-          <Button className="font-semibold  bg-gray-100  hover:bg-gray-100 flex-1 py-5! text-[rgba(37, 41, 42, 1)] text-base! ">
+        <a
+          href={matterportLink || "#"} // fallback to "#" if no link
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex flex-1"
+          onClick={(e) => {
+            if (!matterportLink) e.preventDefault(); // prevent routing if no link
+          }}
+        >
+          <Button
+            disabled={!matterportLink} // disables the button visually & semantically
+            className="font-semibold bg-gray-100 hover:bg-gray-100 flex-1 py-4 sm:py-5 px-5 sm:px-4 text-[rgba(37, 41, 42, 1)] text-base!"
+          >
             Visit Link
             <Image src={redirectIcon} alt="Redirect Icon" />
           </Button>
         </a>
+
         <LinkButton
-          className="flex-1 py-5!  text-[13px]  text-base! font-semibold"
-          href={ROUTES.DASHBOARD.PROPERTY_DETAILS("dummy")}
+          className="flex-1 py-4! sm:py-5!  text-[13px]  text-base! font-semibold"
+          href={ROUTES.DASHBOARD.PROPERTY_DETAILS(property.id)}
+          onClick={() => localStorage.setItem("propertyName", property.name)}
         >
           View Details
         </LinkButton>

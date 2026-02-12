@@ -3,11 +3,12 @@ export const LabelComponent = (props: {
   disabled?: boolean;
   label: string;
   isRequired: boolean;
+  className?: string;
 }) => (
   <div className="flex gap-1">
     <label
       htmlFor={props?.name}
-      className={`text-sm font-normal  ${props.disabled ? "opacity-30" : ""} truncate`}
+      className={`text-sm   ${props.disabled ? "opacity-30" : ""} truncate ${props.className}`}
     >
       {props?.label}
     </label>
